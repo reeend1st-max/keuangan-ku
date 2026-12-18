@@ -98,6 +98,7 @@ create table if not exists public.savings (
   id         text primary key,
   user_id    uuid not null references auth.users(id) on delete cascade,
   tipe       text not null,                 -- "setoran" | "penarikan"
+  lokasi     text default 'KROM',
   tanggal    text not null,
   nominal    bigint not null,
   catatan    text default '',
