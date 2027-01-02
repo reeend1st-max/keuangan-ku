@@ -1,4 +1,4 @@
-const CACHE_NAME = "keuanganku-pwa-v5900";
+const CACHE_NAME = "keuanganku-pwa-v5910";
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
