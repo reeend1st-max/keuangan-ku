@@ -6909,6 +6909,23 @@ function NotionSidebar(p) {
               return React.createElement("option", { key: m, value: m }, m);
             })
           )
+        ),
+        !p.isStandalone && React.createElement(
+          "button",
+          {
+            className: "notion-action-btn",
+            onClick: p.onOpenInstall,
+            style: {
+              width: "100%",
+              justifyContent: "space-between",
+              padding: "6px 8px",
+              fontSize: 12,
+              marginTop: 2,
+              fontWeight: 700
+            }
+          },
+          React.createElement("span", null, "Install Aplikasi"),
+          React.createElement("span", { style: { fontWeight: 700, color: p.canNativeInstall ? "#1E4631" : "#2B5B84" } }, p.canNativeInstall ? "Siap" : "Panduan")
         )
       ),
 
@@ -7614,6 +7631,112 @@ function ZakatView(p) {
         )
   );
 }
+// -- Install App Modal (PWA Android, iPhone/iPad & Laptop) ---------------------
+function InstallAppModal(p) {
+  if (!p.open) return null;
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) && !(typeof window !== "undefined" && window.MSStream);
+  var isAndroid = /Android/i.test(ua);
+
+  function triggerNativeInstall() {
+    var dp = (typeof window !== "undefined") ? window.__deferredInstallPrompt : null;
+    if (!dp) return;
+    dp.prompt();
+    if (dp.userChoice && typeof dp.userChoice.then === "function") {
+      dp.userChoice.then(function () {
+        window.__deferredInstallPrompt = null;
+        if (p.onInstalled) p.onInstalled();
+        p.onClose();
+      }).catch(function () { p.onClose(); });
+    } else {
+      p.onClose();
+    }
+  }
+
+  var stepStyle = {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: 10,
+    padding: "10px 12px",
+    borderRadius: 10,
+    background: T.panel,
+    border: "1.5px solid " + (window.darkMode ? "#3F3F46" : "#24303C"),
+    fontSize: 13,
+    lineHeight: 1.5,
+    color: T.text
+  };
+  var numStyle = {
+    width: 22,
+    height: 22,
+    borderRadius: "50%",
+    background: window.darkMode ? "#38BDF8" : "#CFE4F7",
+    color: "#18181B",
+    fontWeight: 800,
+    fontSize: 12,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    border: "1.5px solid #24303C"
+  };
+
+  return React.createElement(
+    Modal,
+    { open: p.open, onClose: p.onClose, title: "Install Aplikasi KeuanganKu", width: 440 },
+    React.createElement(
+      "div",
+      { style: { display: "flex", flexDirection: "column", gap: 12 } },
+      React.createElement(
+        "p",
+        { style: { margin: 0, fontSize: 13, color: T.textSub, lineHeight: 1.55 } },
+        "Pasang KeuanganKu langsung di layar utama HP, iPhone, atau desktop laptop agar bisa dibuka cepat seperti aplikasi asli (layar penuh tanpa address bar)."
+      ),
+      p.canNativeInstall
+        ? React.createElement(
+            "button",
+            {
+              type: "button",
+              className: "nb-btn nb-btn-butter",
+              onClick: triggerNativeInstall,
+              style: { width: "100%", justifyContent: "center", padding: "12px 14px", fontSize: 14, fontWeight: 800 }
+            },
+            "Download & Install Sekarang"
+          )
+        : isIOS
+        ? React.createElement(
+            "div",
+            { style: { display: "flex", flexDirection: "column", gap: 8 } },
+            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: T.teal, textTransform: "uppercase" } }, "Cara Install di iPhone / iPad (Safari)"),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "1"), React.createElement("span", null, "Buka link aplikasi ini menggunakan browser ", React.createElement("strong", null, "Safari"), ".")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "2"), React.createElement("span", null, "Tekan ikon ", React.createElement("strong", null, "Share"), " (kotak dengan panah ke atas) di bagian bawah Safari.")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "3"), React.createElement("span", null, "Pilih ", React.createElement("strong", null, "Add to Home Screen / Tambah ke Layar Utama"), ", lalu tekan ", React.createElement("strong", null, "Tambah"), "."))
+          )
+        : isAndroid
+        ? React.createElement(
+            "div",
+            { style: { display: "flex", flexDirection: "column", gap: 8 } },
+            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: T.teal, textTransform: "uppercase" } }, "Cara Install di HP Android (Chrome)"),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "1"), React.createElement("span", null, "Ketuk menu titik tiga (", React.createElement("strong", null, "..."), ") di pojok kanan atas browser Chrome.")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "2"), React.createElement("span", null, "Pilih ", React.createElement("strong", null, "Install aplikasi"), " atau ", React.createElement("strong", null, "Tambahkan ke layar utama"), ".")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "3"), React.createElement("span", null, "Konfirmasi ", React.createElement("strong", null, "Install"), ", ikon KeuanganKu akan muncul di layar HP."))
+          )
+        : React.createElement(
+            "div",
+            { style: { display: "flex", flexDirection: "column", gap: 8 } },
+            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: T.teal, textTransform: "uppercase" } }, "Cara Install di Laptop (Chrome / Edge)"),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "1"), React.createElement("span", null, "Lihat sisi kanan kolom alamat (URL) di browser ", React.createElement("strong", null, "Chrome"), " atau ", React.createElement("strong", null, "Edge"), ".")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "2"), React.createElement("span", null, "Klik ikon ", React.createElement("strong", null, "Install / Unduh"), " (atau menu browser -> ", React.createElement("strong", null, "Cast, save, and share -> Install KeuanganKu"), ").")),
+            React.createElement("div", { style: stepStyle }, React.createElement("span", { style: numStyle }, "3"), React.createElement("span", null, "Klik ", React.createElement("strong", null, "Install"), ", aplikasi akan muncul di Desktop / Start Menu laptop."))
+          ),
+      React.createElement(
+        "div",
+        { style: { display: "flex", justifyContent: "flex-end", marginTop: 6 } },
+        React.createElement(Btn, { outline: true, color: T.textSub, onClick: p.onClose }, "Tutup")
+      )
+    )
+  );
+}
+
 // -- Skeleton Shimmer Loading Screen ------------------------------------------
 function LoadingSkeleton() {
   return React.createElement(
@@ -7714,7 +7837,25 @@ function App() {
   });
   var paydayDate = _pdd[0], setPaydayDate = _pdd[1];
   var _dpm = useState(getDefaultPayMethod), defaultPayMethod = _dpm[0], setDefaultPayMethod = _dpm[1];
+  var _sim = useState(false), showInstallModal = _sim[0], setShowInstallModal = _sim[1];
+  var _cip = useState(function () { return !!(typeof window !== "undefined" && window.__deferredInstallPrompt); }), canNativeInstall = _cip[0], setCanNativeInstall = _cip[1];
+  var _isa = useState(function () {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }), isStandalone = _isa[0], setIsStandalone = _isa[1];
   var tk = useToast();
+
+  useEffect(function () {
+    function onReady() { setCanNativeInstall(true); }
+    function onInstalled() { setCanNativeInstall(false); setIsStandalone(true); }
+    window.addEventListener("kq-install-ready", onReady);
+    window.addEventListener("kq-app-installed", onInstalled);
+    return function () {
+      window.removeEventListener("kq-install-ready", onReady);
+      window.removeEventListener("kq-app-installed", onInstalled);
+    };
+  }, []);
 
   var updateDefaultPayMethod = useCallback(function (method) {
     var clean = String(method || "Transfer").trim() || "Transfer";
@@ -8042,6 +8183,9 @@ function App() {
       onOpenPinSettings: function () { setShowPinModal(true); },
       defaultPayMethod: defaultPayMethod,
       onChangeDefaultPayMethod: updateDefaultPayMethod,
+      isStandalone: isStandalone,
+      canNativeInstall: canNativeInstall,
+      onOpenInstall: function () { setShowInstallModal(true); },
       syncStatus: syncStatus
     }),
     // Workspace Document Main Area
@@ -8124,6 +8268,17 @@ function App() {
         setPinCfg(cfg);
         if (cfg && cfg.enabled) setPinUnlocked(true);
         if (message) tk.show(message, "success");
+      }
+    }),
+    React.createElement(InstallAppModal, {
+      key: "modal-install",
+      open: showInstallModal,
+      canNativeInstall: canNativeInstall,
+      onClose: function () { setShowInstallModal(false); },
+      onInstalled: function () {
+        setCanNativeInstall(false);
+        setIsStandalone(true);
+        tk.show("KeuanganKu berhasil dipasang!", "success");
       }
     }),
     React.createElement(Toast, { key: "toast-msg", toast: tk.toast })
